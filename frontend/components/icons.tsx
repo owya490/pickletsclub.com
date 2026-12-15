@@ -18,14 +18,19 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
-export function ChevronIcon({ className, direction }: IconProps & { direction: "left" | "right" }) {
+export function ChevronIcon({ className, direction }: IconProps & { direction: "left" | "right" | "down" | "up" }) {
+  const path =
+    direction === "left"
+      ? "M14.5 6 8.5 12l6 6"
+      : direction === "right"
+        ? "m9.5 6 6 6-6 6"
+        : direction === "up"
+          ? "m6 14.5 6-6 6 6"
+          : "m6 9.5 6 6 6-6";
+
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className={className} aria-hidden>
-      <path
-        d={direction === "left" ? "M14.5 6 8.5 12l6 6" : "m9.5 6 6 6-6 6"}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d={path} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
