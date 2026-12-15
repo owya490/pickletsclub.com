@@ -6,11 +6,14 @@ import { ChevronIcon, CloseIcon } from "./icons";
 const EXPERIENCE_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 const EXPERIENCE_OPTIONS = ["", ...EXPERIENCE_LEVELS] as const;
 
+/** Alec’s Formspree form — hardcoded so production works without a Vercel env var. */
+const DEFAULT_FORMSPREE_ID = "xwlbbnwl";
+
 type Phase = { kind: "idle" } | { kind: "submitting" } | { kind: "success" } | { kind: "error"; message: string };
 
 function formspreeEndpoint() {
-  const id = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim() ?? "";
-  return id ? `https://formspree.io/f/${id}` : "";
+  const id = process.env.NEXT_PUBLIC_FORMSPREE_ID?.trim() || DEFAULT_FORMSPREE_ID;
+  return `https://formspree.io/f/${id}`;
 }
 
 export function CoachingEnquiryForm() {
@@ -40,14 +43,6 @@ export function CoachingEnquiryForm() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
-
-    if (!endpoint) {
-      setPhase({
-        kind: "error",
-        message: "Enquiry form isn't configured yet. Please try again later.",
-      });
-      return;
-    }
 
     inFlight.current = true;
     setPhase({ kind: "submitting" });
