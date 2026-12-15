@@ -6,6 +6,8 @@ import { Bio } from "@/components/Bio";
 import { BookingDialog } from "@/components/BookingDialog";
 import { Calendar } from "@/components/Calendar";
 import { EventCard } from "@/components/EventCard";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { dayHeading, formatLongDate, sydneyDayKey } from "@/lib/format";
 import { sampleEvents } from "@/lib/sample-events";
 import {
@@ -14,7 +16,6 @@ import {
   getBio,
   getEvents,
   getFeaturedEvent,
-  SPORTSHUB_URL,
   type ClubEvent,
   type FeedErrorKind,
 } from "@/lib/sportshub";
@@ -90,22 +91,7 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-3.5 sm:px-8">
-          <Image
-            src="/picklets-logo.jpg"
-            alt="Picklets Club logo"
-            width={44}
-            height={44}
-            className="size-11 rounded-full border border-line"
-            priority
-          />
-          <div className="leading-tight">
-            <p className="text-[15px] font-semibold tracking-tight text-ink">Picklets Club</p>
-            <p className="mt-0.5 text-[13px] text-muted">Pickleball · Sydney</p>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
         {featured ? (
@@ -231,25 +217,7 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
         </main>
       </div>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-5 text-[12px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span className="font-medium text-ink">Picklets Club</span>
-          <span className="inline-flex flex-wrap items-center gap-x-1.5">
-            <span>Times in Sydney</span>
-            <span aria-hidden>·</span>
-            <a
-              href={SPORTSHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-ink underline-offset-2 hover:underline"
-            >
-              Powered by
-              <Image src="/sportshub-logo.png" alt="" width={16} height={16} className="size-4" />
-              SPORTSHUB
-            </a>
-          </span>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <BookingDialog
         event={openEvent}
