@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CloseIcon } from "./icons";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronIcon, CloseIcon } from "./icons";
 
 const EXPERIENCE_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 
@@ -90,7 +90,7 @@ export function CoachingEnquiryForm() {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="space-y-5">
+      <form onSubmit={onSubmit} className="space-y-4">
         <Field label="Name" htmlFor="coaching-name" required>
           <input
             id="coaching-name"
@@ -120,21 +120,13 @@ export function CoachingEnquiryForm() {
         </Field>
 
         <Field label="Experience level" htmlFor="coaching-experience" optional>
-          <select
+          <ExperienceSelect
             id="coaching-experience"
-            name="experience"
-            disabled={locked}
             value={experience}
-            onChange={(e) => setExperience(e.target.value)}
-            className={inputClass}
-          >
-            <option value="">Select if you'd like</option>
-            {EXPERIENCE_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ))}
-          </select>
+            disabled={locked}
+            onChange={setExperience}
+          />
+          <input type="hidden" name="experience" value={experience} />
         </Field>
 
         <Field label="Preferred time / session" htmlFor="coaching-preferred-time" optional>
@@ -155,12 +147,12 @@ export function CoachingEnquiryForm() {
             id="coaching-message"
             name="message"
             required
-            rows={5}
+            rows={4}
             disabled={locked}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="What are you hoping to work on?"
-            className={`${inputClass} min-h-[8rem] resize-y`}
+            className={`${inputClass} min-h-[7rem] resize-y`}
           />
         </Field>
 
@@ -173,7 +165,7 @@ export function CoachingEnquiryForm() {
         <button
           type="submit"
           disabled={locked}
-          className="flex h-12 w-full items-center justify-center rounded-lg bg-forest px-6 text-[15px] font-medium text-paper transition-colors hover:bg-[#15281c] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:min-w-[11rem]"
+          className="flex h-12 w-full items-center justify-center rounded-lg bg-forest px-6 text-[15px] font-medium text-paper transition-colors hover:bg-[#15281c] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {locked ? "Sending…" : "Send enquiry"}
         </button>
@@ -233,12 +225,113 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-2 flex items-baseline gap-2 text-[12px] font-medium tracking-[0.08em] text-muted uppercase">
+      <label
+        htmlFor={htmlFor}
+        className="mb-2 flex items-baseline gap-2 text-[12px] font-medium tracking-[0.08em] text-muted uppercase"
+      >
         <span>{label}</span>
         {required && <span className="sr-only">required</span>}
         {optional && <span className="normal-case tracking-normal text-faint">Optional</span>}
       </label>
       {children}
+    </div>
+  );
+}
+
+function ExperienceSelect({
+  id,
+  value,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const options = ["", ...EXPERIENCE_LEVELS] as const;
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
+  function choose(next: string) {
+    onChange(next);
+    setOpen(false);
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        id={id}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((v) => !v)}
+        className={`${inputClass} flex items-center justify-between gap-3 text-left ${
+          open ? "border-forest ring-1 ring-forest" : ""
+        }`}
+      >
+        <span className={value ? "text-ink" : "text-faint"}>{value || "Select if you'd like"}</span>
+        <ChevronIcon
+          direction={open ? "up" : "down"}
+          className={`size-4 shrink-0 transition-colors ${open ? "text-forest" : "text-muted"}`}
+        />
+      </button>
+
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-labelledby={id}
+          className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-paper py-1 shadow-[0_16px_40px_-24px_rgba(26,28,25,0.45)]"
+        >
+          {options.map((option) => {
+            const selected = option === value;
+            const label = option || "No preference";
+            return (
+              <li key={option || "none"} role="option" aria-selected={selected}>
+                <button
+                  type="button"
+                  onClick={() => choose(option)}
+                  className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-sm transition-colors ${
+                    selected ? "bg-olive-light font-medium text-forest" : "text-ink hover:bg-canvas"
+                  }`}
+                >
+                  <span
+                    className={`size-2 shrink-0 rounded-full ${selected ? "bg-forest" : "bg-transparent ring-1 ring-line"}`}
+                    aria-hidden
+                  />
+                  <span className={option ? undefined : "text-muted"}>{label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
