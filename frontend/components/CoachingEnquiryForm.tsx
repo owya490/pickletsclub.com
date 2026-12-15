@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronIcon, CloseIcon } from "./icons";
 
 const EXPERIENCE_LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
+const EXPERIENCE_OPTIONS = ["", ...EXPERIENCE_LEVELS] as const;
 
 type Phase = { kind: "idle" } | { kind: "submitting" } | { kind: "success" } | { kind: "error"; message: string };
 
@@ -20,6 +21,7 @@ export function CoachingEnquiryForm() {
   const [experience, setExperience] = useState("");
   const [preferredTime, setPreferredTime] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const successTitleId = useId();
   const inFlight = useRef(false);
   const endpoint = formspreeEndpoint();
   const locked = phase.kind === "submitting";
@@ -30,6 +32,10 @@ export function CoachingEnquiryForm() {
     if (phase.kind === "success" && !dialog.open) dialog.showModal();
     if (phase.kind !== "success" && dialog.open) dialog.close();
   }, [phase.kind]);
+
+  function clearError() {
+    if (phase.kind === "error") setPhase({ kind: "idle" });
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -63,8 +69,9 @@ export function CoachingEnquiryForm() {
         }),
       });
 
-      if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+
+      if (!response.ok || data?.ok === false) {
         throw new Error(data?.error ?? "Something went wrong. Please try again.");
       }
 
@@ -100,7 +107,10 @@ export function CoachingEnquiryForm() {
             required
             disabled={locked}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              clearError();
+              setName(e.target.value);
+            }}
             className={inputClass}
           />
         </Field>
@@ -114,7 +124,10 @@ export function CoachingEnquiryForm() {
             required
             disabled={locked}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              clearError();
+              setEmail(e.target.value);
+            }}
             className={inputClass}
           />
         </Field>
@@ -124,9 +137,11 @@ export function CoachingEnquiryForm() {
             id="coaching-experience"
             value={experience}
             disabled={locked}
-            onChange={setExperience}
+            onChange={(next) => {
+              clearError();
+              setExperience(next);
+            }}
           />
-          <input type="hidden" name="experience" value={experience} />
         </Field>
 
         <Field label="Preferred time / session" htmlFor="coaching-preferred-time" optional>
@@ -136,7 +151,10 @@ export function CoachingEnquiryForm() {
             type="text"
             disabled={locked}
             value={preferredTime}
-            onChange={(e) => setPreferredTime(e.target.value)}
+            onChange={(e) => {
+              clearError();
+              setPreferredTime(e.target.value);
+            }}
             placeholder="e.g. Weekday evenings, Saturday mornings"
             className={inputClass}
           />
@@ -150,7 +168,10 @@ export function CoachingEnquiryForm() {
             rows={4}
             disabled={locked}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => {
+              clearError();
+              setMessage(e.target.value);
+            }}
             placeholder="What are you hoping to work on?"
             className={`${inputClass} min-h-[7rem] resize-y`}
           />
@@ -173,6 +194,7 @@ export function CoachingEnquiryForm() {
 
       <dialog
         ref={dialogRef}
+        aria-labelledby={successTitleId}
         onClose={closeSuccess}
         onClick={(e) => e.target === dialogRef.current && dialogRef.current?.close()}
         className="m-auto w-[min(24rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-line bg-paper p-0 text-ink shadow-[0_24px_80px_-24px_rgba(26,28,25,0.45)]"
@@ -180,7 +202,9 @@ export function CoachingEnquiryForm() {
         <div className="px-6 py-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-medium tracking-tight text-ink">Enquiry sent</h2>
+              <h2 id={successTitleId} className="font-display text-2xl font-medium tracking-tight text-ink">
+                Enquiry sent
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
                 Thanks — we&apos;ve received your coaching enquiry and will be in touch soon.
               </p>
@@ -238,6 +262,10 @@ function Field({
   );
 }
 
+function optionLabel(value: string) {
+  return value || "No preference";
+}
+
 function ExperienceSelect({
   id,
   value,
@@ -250,47 +278,125 @@ function ExperienceSelect({
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(() =>
+    Math.max(
+      0,
+      EXPERIENCE_OPTIONS.findIndex((option) => option === value),
+    ),
+  );
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
-  const options = ["", ...EXPERIENCE_LEVELS] as const;
+  const optionId = (index: number) => `${listId}-option-${index}`;
 
   useEffect(() => {
     if (!open) return;
 
+    listRef.current?.focus();
+
     function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
     }
 
     document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("mousedown", onPointerDown);
   }, [open]);
 
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
 
+  function openList(index = Math.max(0, EXPERIENCE_OPTIONS.findIndex((option) => option === value))) {
+    setActiveIndex(index);
+    setOpen(true);
+  }
+
   function choose(next: string) {
     onChange(next);
     setOpen(false);
+    buttonRef.current?.focus();
+  }
+
+  function onButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (disabled) return;
+
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp":
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        openList(
+          event.key === "ArrowUp"
+            ? EXPERIENCE_OPTIONS.length - 1
+            : Math.max(0, EXPERIENCE_OPTIONS.findIndex((option) => option === value)),
+        );
+        break;
+      case "Home":
+        event.preventDefault();
+        openList(0);
+        break;
+      case "End":
+        event.preventDefault();
+        openList(EXPERIENCE_OPTIONS.length - 1);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function onListKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        setActiveIndex((i) => Math.min(EXPERIENCE_OPTIONS.length - 1, i + 1));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setActiveIndex((i) => Math.max(0, i - 1));
+        break;
+      case "Home":
+        event.preventDefault();
+        setActiveIndex(0);
+        break;
+      case "End":
+        event.preventDefault();
+        setActiveIndex(EXPERIENCE_OPTIONS.length - 1);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        choose(EXPERIENCE_OPTIONS[activeIndex] ?? "");
+        break;
+      case "Escape":
+        event.preventDefault();
+        setOpen(false);
+        buttonRef.current?.focus();
+        break;
+      case "Tab":
+        setOpen(false);
+        break;
+      default:
+        break;
+    }
   }
 
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={buttonRef}
         id={id}
         type="button"
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? setOpen(false) : openList())}
+        onKeyDown={onButtonKeyDown}
         className={`${inputClass} flex items-center justify-between gap-3 text-left ${
           open ? "border-forest ring-1 ring-forest" : ""
         }`}
@@ -306,27 +412,33 @@ function ExperienceSelect({
         <ul
           id={listId}
           role="listbox"
+          tabIndex={-1}
           aria-labelledby={id}
-          className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-paper py-1 shadow-[0_16px_40px_-24px_rgba(26,28,25,0.45)]"
+          aria-activedescendant={optionId(activeIndex)}
+          ref={listRef}
+          onKeyDown={onListKeyDown}
+          className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-line bg-paper py-1 shadow-[0_16px_40px_-24px_rgba(26,28,25,0.45)] outline-none"
         >
-          {options.map((option) => {
+          {EXPERIENCE_OPTIONS.map((option, index) => {
             const selected = option === value;
-            const label = option || "No preference";
+            const active = index === activeIndex;
             return (
-              <li key={option || "none"} role="option" aria-selected={selected}>
-                <button
-                  type="button"
-                  onClick={() => choose(option)}
-                  className={`flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-sm transition-colors ${
-                    selected ? "bg-olive-light font-medium text-forest" : "text-ink hover:bg-canvas"
-                  }`}
-                >
-                  <span
-                    className={`size-2 shrink-0 rounded-full ${selected ? "bg-forest" : "bg-transparent ring-1 ring-line"}`}
-                    aria-hidden
-                  />
-                  <span className={option ? undefined : "text-muted"}>{label}</span>
-                </button>
+              <li
+                key={option || "none"}
+                id={optionId(index)}
+                role="option"
+                aria-selected={selected}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => choose(option)}
+                className={`flex cursor-pointer items-center gap-3 px-3.5 py-2.5 text-sm transition-colors ${
+                  active || selected ? "bg-olive-light font-medium text-forest" : "text-ink hover:bg-canvas"
+                }`}
+              >
+                <span
+                  className={`size-2 shrink-0 rounded-full ${selected ? "bg-forest" : "bg-transparent ring-1 ring-line"}`}
+                  aria-hidden
+                />
+                <span className={option ? undefined : "text-muted"}>{optionLabel(option)}</span>
               </li>
             );
           })}
