@@ -20,15 +20,15 @@ npm run dev
 
 #### Coaching form (Formspree)
 
-Testing form endpoint: `https://formspree.io/f/mdezzlww`
+Testing form endpoint: `https://formspree.io/f/xwlbbnwl`
 
 ```bash
-NEXT_PUBLIC_FORMSPREE_ID=mdezzlww
+NEXT_PUBLIC_FORMSPREE_ID=xwlbbnwl
 ```
 
 Destination email is configured in the [Formspree dashboard](https://formspree.io) for that form (not in this repo). After first submit, Formspree may require you to confirm the destination email before deliveries arrive.
 
-**Vercel:** Project Settings → Environment Variables → add `NEXT_PUBLIC_FORMSPREE_ID` = `mdezzlww` for Preview and Production (and Development if you use `vercel dev`). Redeploy after saving so the client bundle picks it up.
+**Vercel:** Project Settings → Environment Variables → add `NEXT_PUBLIC_FORMSPREE_ID` = `xwlbbnwl` for Preview and Production (and Development if you use `vercel dev`). Redeploy after saving so the client bundle picks it up.
 
 Copy `frontend/.env.example` to `frontend/.env.local` for local development.
 
