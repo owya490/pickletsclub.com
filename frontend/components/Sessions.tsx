@@ -93,9 +93,9 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <CoachingBanner />
 
       <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+        <CoachingBanner />
         {featured ? (
           <div className="mb-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
             {bio && <Bio text={bio} className="lg:order-2" />}
