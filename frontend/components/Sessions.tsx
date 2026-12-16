@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { Bio } from "@/components/Bio";
 import { BookingDialog } from "@/components/BookingDialog";
+import { CoachingCallout } from "@/components/CoachingCallout";
 import { Calendar } from "@/components/Calendar";
 import { EventCard } from "@/components/EventCard";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -107,6 +108,8 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
         ) : (
           bio && <Bio text={bio} className="mb-10 max-w-2xl" />
         )}
+
+        <CoachingCallout />
 
         <main className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
           <section className="order-2 min-w-0 lg:order-1">
