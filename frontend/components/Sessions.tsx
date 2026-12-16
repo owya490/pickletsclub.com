@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { Bio } from "@/components/Bio";
 import { BookingDialog } from "@/components/BookingDialog";
-import { CoachingCallout } from "@/components/CoachingCallout";
+import { CoachingBanner, CoachingSection } from "@/components/CoachingPromos";
 import { Calendar } from "@/components/Calendar";
 import { EventCard } from "@/components/EventCard";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -93,6 +93,7 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
+      <CoachingBanner />
 
       <div className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
         {featured ? (
@@ -108,8 +109,6 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
         ) : (
           bio && <Bio text={bio} className="mb-10 max-w-2xl" />
         )}
-
-        <CoachingCallout />
 
         <main className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
           <section className="order-2 min-w-0 lg:order-1">
@@ -218,6 +217,8 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
             </div>
           </aside>
         </main>
+
+        <CoachingSection />
       </div>
 
       <SiteFooter />
