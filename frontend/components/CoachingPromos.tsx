@@ -21,17 +21,18 @@ export function CoachingBanner() {
   if (!visible) return null;
 
   return (
-    <div className="mb-10 flex items-center gap-3 rounded-2xl border border-line bg-paper px-5 py-4 sm:gap-4 sm:px-6 sm:py-5">
-      <Link href="/coaching" className="flex min-w-0 flex-1 items-center justify-between gap-4">
-        <span className="min-w-0">
-          <span className="block font-display text-2xl font-medium leading-tight tracking-tight text-ink">
-            Looking for coaching?
-          </span>
-          <span className="mt-1 block text-sm leading-relaxed text-muted">
-            Personal or small-group sessions. Tell us when you&apos;re free.
-          </span>
-        </span>
-        <span className="shrink-0 text-sm font-medium text-forest">Enquire</span>
+    <div className="mb-8 flex items-center gap-3 rounded-2xl border border-line bg-paper px-5 py-4 sm:gap-4 sm:px-6 sm:py-5">
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-2xl font-medium leading-tight tracking-tight text-ink">Looking for coaching?</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
+          Personal or small-group sessions. Tell us when you&apos;re free.
+        </p>
+      </div>
+      <Link
+        href="/coaching"
+        className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-forest px-5 text-[15px] font-medium text-paper transition-colors hover:bg-[#15281c]"
+      >
+        Enquire
       </Link>
       <button
         type="button"
