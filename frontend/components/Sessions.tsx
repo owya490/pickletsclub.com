@@ -115,7 +115,7 @@ export function Sessions({ partnerKey }: { partnerKey: string }) {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-ink sm:text-[2.75rem]">
-                  Sessions
+                  Social sessions
                 </h1>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
                   Open play, clinics and club nights. Choose a session to book.
